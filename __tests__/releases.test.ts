@@ -1,7 +1,7 @@
 /**
  * Unit tests for release URL functions
  */
-import { expect, test, describe, jest, beforeEach } from '@jest/globals'
+import { beforeEach, describe, expect, jest, test } from '@jest/globals'
 
 // Mock os module before importing releases
 jest.unstable_mockModule('os', () => ({
@@ -13,7 +13,6 @@ jest.unstable_mockModule('os', () => ({
   arch: jest.fn()
 }))
 
-// Import after mocking
 const os = await import('os')
 const {
   formatAssetName,
@@ -21,7 +20,9 @@ const {
   getAssetName,
   getDownloadUrl,
   mapPlatform,
-  mapArch
+  mapArch,
+  UnsupportedArchError,
+  UnsupportedPlatformError
 } = await import('../src/releases.js')
 
 describe('formatDownloadUrl', () => {
@@ -66,7 +67,7 @@ describe('getAssetName', () => {
     ;(os.platform as jest.Mock).mockReturnValue('darwin')
     ;(os.arch as jest.Mock).mockReturnValue('ia32')
 
-    expect(() => getAssetName()).toThrow(/darwin/)
+    expect(() => getAssetName()).toThrow(UnsupportedPlatformError)
   })
 })
 
@@ -99,14 +100,14 @@ describe('getDownloadUrl', () => {
     ;(os.platform as jest.Mock).mockReturnValue('darwin')
     ;(os.arch as jest.Mock).mockReturnValue('x64')
 
-    expect(() => getDownloadUrl('v0.9.0')).toThrow(/darwin/)
+    expect(() => getDownloadUrl('v0.9.0')).toThrow(UnsupportedPlatformError)
   })
 
   test('throws on unsupported arch (ia32)', () => {
     ;(os.platform as jest.Mock).mockReturnValue('linux')
     ;(os.arch as jest.Mock).mockReturnValue('ia32')
 
-    expect(() => getDownloadUrl('v0.9.0')).toThrow(/ia32/)
+    expect(() => getDownloadUrl('v0.9.0')).toThrow(UnsupportedArchError)
   })
 })
 
@@ -116,13 +117,11 @@ describe('mapPlatform', () => {
   })
 
   test('throws on unknown platform (darwin)', () => {
-    expect(() => mapPlatform('darwin')).toThrow(
-      'Unsupported platform "darwin". The Miru CLI setup action only supports: linux.'
-    )
+    expect(() => mapPlatform('darwin')).toThrow(UnsupportedPlatformError)
   })
 
   test('throws on win32', () => {
-    expect(() => mapPlatform('win32')).toThrow(/win32/)
+    expect(() => mapPlatform('win32')).toThrow(UnsupportedPlatformError)
   })
 })
 
@@ -136,8 +135,6 @@ describe('mapArch', () => {
   })
 
   test('throws on unknown arch (ia32)', () => {
-    expect(() => mapArch('ia32')).toThrow(
-      'Unsupported architecture "ia32". The Miru CLI setup action only supports: x64, arm64.'
-    )
+    expect(() => mapArch('ia32')).toThrow(UnsupportedArchError)
   })
 })

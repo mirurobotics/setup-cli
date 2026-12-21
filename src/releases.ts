@@ -6,21 +6,9 @@ export type DownloadUrlArgs = {
   arch: string
 }
 
-/**
- * Format the release asset name for the Miru CLI, e.g. cli_Linux_x86_64.tar.gz
- */
-export const formatAssetName = (platform: string, arch: string): string =>
-  `cli_${platform}_${arch}.tar.gz`
+export class UnsupportedPlatformError extends Error {}
 
-/**
- * Format the download URL for the Miru CLI. URL pattern:
- * https://github.com/mirurobotics/cli/releases/download/{version}/cli_Linux_x86_64.tar.gz
- */
-export const formatDownloadUrl = (args: DownloadUrlArgs): string => {
-  const { version, platform, arch } = args
-  const filename = formatAssetName(platform, arch)
-  return `https://github.com/mirurobotics/cli/releases/download/${version}/${filename}`
-}
+export class UnsupportedArchError extends Error {}
 
 /**
  * Get the name of the release asset for this runner
@@ -39,10 +27,20 @@ export const getDownloadUrl = (version: string): string => {
   })
 }
 
+/** Format the Miru CLI download URL, under its GitHub release for the version. */
+export const formatDownloadUrl = (args: DownloadUrlArgs): string => {
+  const { version, platform, arch } = args
+  const filename = formatAssetName(platform, arch)
+  return `https://github.com/mirurobotics/cli/releases/download/${version}/${filename}`
+}
+
 /**
- * Map os.platform() (https://nodejs.org/docs/latest-v16.x/api/os.html#osplatform) to
- * the appropriate Miru CLI platform (https://github.com/mirurobotics/cli/releases)
+ * Format the release asset name for the Miru CLI, e.g. cli_Linux_x86_64.tar.gz
  */
+export const formatAssetName = (platform: string, arch: string): string =>
+  `cli_${platform}_${arch}.tar.gz`
+
+/** Map an os.platform() value to its Miru CLI release platform. */
 export const mapPlatform = (platform: string): string => {
   const mappings: Record<string, string> = {
     linux: 'Linux'
@@ -50,17 +48,14 @@ export const mapPlatform = (platform: string): string => {
   const mapped = mappings[platform]
   if (!mapped) {
     const supported = Object.keys(mappings).join(', ')
-    throw new Error(
-      `Unsupported platform "${platform}". The Miru CLI setup action only supports: ${supported}.`
+    throw new UnsupportedPlatformError(
+      `unsupported platform "${platform}"; the Miru CLI setup action only supports: ${supported}`
     )
   }
   return mapped
 }
 
-/**
- * Map os.arch() (https://nodejs.org/docs/latest-v16.x/api/os.html#osarch) to
- * the appropriate Miru CLI architecture (https://github.com/mirurobotics/cli/releases)
- */
+/** Map an os.arch() value to its Miru CLI release architecture. */
 export const mapArch = (arch: string): string => {
   const mappings: Record<string, string> = {
     x64: 'x86_64',
@@ -69,8 +64,8 @@ export const mapArch = (arch: string): string => {
   const mapped = mappings[arch]
   if (!mapped) {
     const supported = Object.keys(mappings).join(', ')
-    throw new Error(
-      `Unsupported architecture "${arch}". The Miru CLI setup action only supports: ${supported}.`
+    throw new UnsupportedArchError(
+      `unsupported architecture "${arch}"; the Miru CLI setup action only supports: ${supported}`
     )
   }
   return mapped

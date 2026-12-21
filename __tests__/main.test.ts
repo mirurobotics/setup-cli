@@ -1,13 +1,13 @@
 /**
  * Unit tests for the main action entry point
  */
-import * as path from 'path'
 import * as fs from 'fs'
-import * as yaml from 'js-yaml'
+import * as path from 'path'
 import * as url from 'url'
-import { expect, test, describe, jest, beforeEach } from '@jest/globals'
 
-// Mock @actions/core
+import { beforeEach, describe, expect, jest, test } from '@jest/globals'
+import * as yaml from 'js-yaml'
+
 const mockGetInput = jest.fn()
 const mockSetOutput = jest.fn()
 const mockAddPath = jest.fn()
@@ -22,7 +22,6 @@ jest.unstable_mockModule('@actions/core', () => ({
   setFailed: mockSetFailed
 }))
 
-// Mock @actions/tool-cache
 const mockDownloadTool = jest.fn()
 const mockExtractTar = jest.fn()
 
@@ -31,21 +30,20 @@ jest.unstable_mockModule('@actions/tool-cache', () => ({
   extractTar: mockExtractTar
 }))
 
-// Mock versions module
 const MOCK_LATEST_VERSION = 'v0.10.0'
 jest.unstable_mockModule('../src/versions.js', () => ({
   LATEST_VERSION: MOCK_LATEST_VERSION,
-  sanitize: jest.fn((v: string) => v || 'latest'),
-  resolve: jest.fn((v: string) => (v === 'latest' ? MOCK_LATEST_VERSION : v))
+  sanitize: jest.fn((version: string) => version || 'latest'),
+  resolve: jest.fn((version: string) =>
+    version === 'latest' ? MOCK_LATEST_VERSION : version
+  )
 }))
 
-// Mock releases module
 jest.unstable_mockModule('../src/releases.js', () => ({
   getAssetName: jest.fn(() => 'cli_Linux_x86_64.tar.gz'),
   getDownloadUrl: jest.fn(() => 'https://example.com/cli.tar.gz')
 }))
 
-// Mock checksums module
 const MOCK_SHA256 = 'a'.repeat(64)
 const mockGetExpected = jest.fn()
 const mockVerify = jest.fn()
@@ -54,7 +52,6 @@ jest.unstable_mockModule('../src/checksums.js', () => ({
   verify: mockVerify
 }))
 
-// Import after mocking
 const { run } = await import('../src/main.js')
 
 describe('run', () => {
@@ -152,42 +149,42 @@ describe('run', () => {
   test('fails before downloading a version with no pinned checksum', async () => {
     setInputs({ version: 'v9.9.9' })
     mockGetExpected.mockImplementation(() => {
-      throw new Error('No pinned checksum')
+      throw new Error('no pinned checksum')
     })
 
     await run()
 
     expect(mockDownloadTool).not.toHaveBeenCalled()
-    expect(mockSetFailed).toHaveBeenCalledWith('No pinned checksum')
+    expect(mockSetFailed).toHaveBeenCalledWith('no pinned checksum')
   })
 
   test('does not install a tarball that fails verification', async () => {
     setInputs({ version: 'v1.0.0' })
-    mockVerify.mockRejectedValue(new Error('Checksum mismatch'))
+    mockVerify.mockRejectedValue(new Error('checksum mismatch'))
 
     await run()
 
     expect(mockExtractTar).not.toHaveBeenCalled()
     expect(mockAddPath).not.toHaveBeenCalled()
-    expect(mockSetFailed).toHaveBeenCalledWith('Checksum mismatch')
+    expect(mockSetFailed).toHaveBeenCalledWith('checksum mismatch')
   })
 
   test('handles download error', async () => {
     setInputs({ version: 'v0.9.0' })
-    mockDownloadTool.mockRejectedValue(new Error('Download failed'))
+    mockDownloadTool.mockRejectedValue(new Error('download failed'))
 
     await run()
 
-    expect(mockSetFailed).toHaveBeenCalledWith('Download failed')
+    expect(mockSetFailed).toHaveBeenCalledWith('download failed')
   })
 
   test('handles extraction error', async () => {
     setInputs({ version: 'v0.9.0' })
-    mockExtractTar.mockRejectedValue(new Error('Extraction failed'))
+    mockExtractTar.mockRejectedValue(new Error('extraction failed'))
 
     await run()
 
-    expect(mockSetFailed).toHaveBeenCalledWith('Extraction failed')
+    expect(mockSetFailed).toHaveBeenCalledWith('extraction failed')
   })
 
   test('handles non-Error rejection', async () => {
@@ -204,22 +201,16 @@ describe('action.yml', () => {
   test('has correct structure', () => {
     const repo = path.dirname(path.dirname(url.fileURLToPath(import.meta.url)))
     const configPath = path.join(repo, 'action.yml')
-    const config = yaml.load(fs.readFileSync(configPath, 'utf8')) as {
-      name: string
-      inputs: {
-        version: { default: string; required: boolean }
-        token: { required: boolean }
-      }
-      outputs: { version: { description: string } }
-      runs: { using: string; main: string }
-    }
+    const config = yaml.load(fs.readFileSync(configPath, 'utf8'))
 
-    expect(config.name).toBe('Setup Miru CLI')
-    expect(config.inputs.version.default).toBe('latest')
-    expect(config.inputs.version.required).toBe(false)
-    expect(config.inputs.token.required).toBe(false)
-    expect(config.outputs.version).toBeDefined()
-    expect(config.runs.using).toBe('node24')
-    expect(config.runs.main).toBe('dist/index.js')
+    expect(config).toMatchObject({
+      name: 'Setup Miru CLI',
+      inputs: {
+        version: { default: 'latest', required: false },
+        token: { required: false }
+      },
+      outputs: { version: expect.anything() },
+      runs: { using: 'node24', main: 'dist/index.js' }
+    })
   })
 })
