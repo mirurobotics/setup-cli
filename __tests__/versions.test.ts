@@ -1,8 +1,9 @@
 /**
  * Unit tests for version handling functions
  */
-import { sanitize, resolve, LATEST_VERSION } from '../src/versions.js'
-import { expect, test, describe } from '@jest/globals'
+import { describe, expect, test } from '@jest/globals'
+
+import { LATEST_VERSION, resolve, sanitize } from '../src/versions.js'
 
 describe('sanitize', () => {
   test('returns latest for empty string', () => {
