@@ -34272,7 +34272,7 @@ class UnpinnedChecksumError extends Error {
 }
 class ChecksumMismatchError extends Error {
 }
-/** SHA-256 of each Linux CLI release tarball; add every new release. */
+/** Pinned SHA-256s by version, from checksums.json; add each new release. */
 const CHECKSUMS = table;
 /**
  * Get the pinned SHA-256 for a release tarball
@@ -34292,7 +34292,7 @@ const getExpected = (version, asset) => {
  */
 const verify = async (path, expected) => {
     const content = await fs.promises.readFile(path);
-    const actual = crypto.createHash('sha256').update(content).digest('hex');
+    const actual = crypto.createHash("sha256").update(content).digest("hex");
     if (actual !== expected) {
         throw new ChecksumMismatchError(`checksum mismatch for ${path}: expected ${expected}, got ${actual}`);
     }
@@ -34313,7 +34313,7 @@ const getDownloadUrl = (version) => {
     return formatDownloadUrl({
         version: version,
         platform: mapPlatform(os.platform()),
-        arch: mapArch(os.arch())
+        arch: mapArch(os.arch()),
     });
 };
 /** Format the Miru CLI download URL, under its GitHub release for the version. */
@@ -34329,11 +34329,11 @@ const formatAssetName = (platform, arch) => `cli_${platform}_${arch}.tar.gz`;
 /** Map an os.platform() value to its Miru CLI release platform. */
 const mapPlatform = (platform) => {
     const mappings = {
-        linux: 'Linux'
+        linux: "Linux",
     };
     const mapped = mappings[platform];
     if (!mapped) {
-        const supported = Object.keys(mappings).join(', ');
+        const supported = Object.keys(mappings).join(", ");
         throw new UnsupportedPlatformError(`unsupported platform "${platform}"; the Miru CLI setup action only supports: ${supported}`);
     }
     return mapped;
@@ -34341,40 +34341,40 @@ const mapPlatform = (platform) => {
 /** Map an os.arch() value to its Miru CLI release architecture. */
 const mapArch = (arch) => {
     const mappings = {
-        x64: 'x86_64',
-        arm64: 'arm64'
+        x64: "x86_64",
+        arm64: "arm64",
     };
     const mapped = mappings[arch];
     if (!mapped) {
-        const supported = Object.keys(mappings).join(', ');
+        const supported = Object.keys(mappings).join(", ");
         throw new UnsupportedArchError(`unsupported architecture "${arch}"; the Miru CLI setup action only supports: ${supported}`);
     }
     return mapped;
 };
 
 /** The latest stable Miru CLI version; update it with each release. */
-const LATEST_VERSION = 'v0.12.4';
+const LATEST_VERSION = "v0.12.4";
 /**
  * Sanitize version to strip whitespace and ensure it has a 'v' prefix
  */
 const sanitize = (version) => {
     version = version.trim();
-    if (!version || version.toLowerCase() === 'latest') {
-        return 'latest';
+    if (!version || version.toLowerCase() === "latest") {
+        return "latest";
     }
-    return `v${version.replace(/^v/i, '')}`;
+    return `v${version.replace(/^v/i, "")}`;
 };
 /**
  * The specific version each alias, such as "latest" or a partial version, resolves to
  */
 const ALIASES = {
-    '': LATEST_VERSION,
+    "": LATEST_VERSION,
     latest: LATEST_VERSION,
     v0: LATEST_VERSION,
-    'v0.9': 'v0.9.2',
-    'v0.10': 'v0.10.3',
-    'v0.11': 'v0.11.1',
-    'v0.12': LATEST_VERSION
+    "v0.9": "v0.9.2",
+    "v0.10": "v0.10.3",
+    "v0.11": "v0.11.1",
+    "v0.12": LATEST_VERSION,
 };
 /** Resolve an alias such as "latest" to its vX.Y.Z version; return others as is. */
 const resolve = (version) => {
@@ -34387,7 +34387,7 @@ async function run() {
         const version = getInputVersion();
         const pathToCLI = await downloadMiruCLI(version);
         addPath(pathToCLI);
-        setOutput('version', version);
+        setOutput("version", version);
         info(`Miru CLI ${version} installed successfully`);
     }
     catch (error) {
@@ -34395,7 +34395,7 @@ async function run() {
     }
 }
 const getInputVersion = () => {
-    const inputVersion = getInput('version');
+    const inputVersion = getInput("version");
     const sanitizedVersion = sanitize(inputVersion);
     return resolve(sanitizedVersion);
 };
@@ -34403,7 +34403,7 @@ const downloadMiruCLI = async (version) => {
     const expected = getExpected(version, getAssetName());
     const downloadUrl = await getDownloadUrl(version);
     info(`Downloading Miru CLI from ${downloadUrl}`);
-    const token = getInput('token');
+    const token = getInput("token");
     const pathToTarball = token
         ? await downloadTool(downloadUrl, undefined, `token ${token}`)
         : await downloadTool(downloadUrl);

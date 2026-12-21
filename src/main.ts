@@ -1,39 +1,39 @@
-import * as core from '@actions/core'
-import * as tc from '@actions/tool-cache'
+import * as core from "@actions/core";
+import * as tc from "@actions/tool-cache";
 
-import * as checksums from './checksums.js'
-import * as releases from './releases.js'
-import * as versions from './versions.js'
+import * as checksums from "./checksums.js";
+import * as releases from "./releases.js";
+import * as versions from "./versions.js";
 
 /** Installs the requested Miru CLI and adds it to the PATH. */
 export async function run(): Promise<void> {
   try {
-    const version = getInputVersion()
-    const pathToCLI = await downloadMiruCLI(version)
-    core.addPath(pathToCLI)
-    core.setOutput('version', version)
-    core.info(`Miru CLI ${version} installed successfully`)
+    const version = getInputVersion();
+    const pathToCLI = await downloadMiruCLI(version);
+    core.addPath(pathToCLI);
+    core.setOutput("version", version);
+    core.info(`Miru CLI ${version} installed successfully`);
   } catch (error) {
-    core.setFailed(error instanceof Error ? error.message : String(error))
+    core.setFailed(error instanceof Error ? error.message : String(error));
   }
 }
 
 const getInputVersion = (): string => {
-  const inputVersion = core.getInput('version')
-  const sanitizedVersion = versions.sanitize(inputVersion)
-  return versions.resolve(sanitizedVersion)
-}
+  const inputVersion = core.getInput("version");
+  const sanitizedVersion = versions.sanitize(inputVersion);
+  return versions.resolve(sanitizedVersion);
+};
 
 const downloadMiruCLI = async (version: string): Promise<string> => {
-  const expected = checksums.getExpected(version, releases.getAssetName())
-  const downloadUrl = await releases.getDownloadUrl(version)
-  core.info(`Downloading Miru CLI from ${downloadUrl}`)
-  const token = core.getInput('token')
+  const expected = checksums.getExpected(version, releases.getAssetName());
+  const downloadUrl = await releases.getDownloadUrl(version);
+  core.info(`Downloading Miru CLI from ${downloadUrl}`);
+  const token = core.getInput("token");
   const pathToTarball = token
     ? await tc.downloadTool(downloadUrl, undefined, `token ${token}`)
-    : await tc.downloadTool(downloadUrl)
-  await checksums.verify(pathToTarball, expected)
-  core.info(`Verified SHA-256 ${expected}`)
-  const pathToCLI = await tc.extractTar(pathToTarball)
-  return pathToCLI
-}
+    : await tc.downloadTool(downloadUrl);
+  await checksums.verify(pathToTarball, expected);
+  core.info(`Verified SHA-256 ${expected}`);
+  const pathToCLI = await tc.extractTar(pathToTarball);
+  return pathToCLI;
+};
