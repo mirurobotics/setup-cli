@@ -34272,7 +34272,7 @@ class UnpinnedChecksumError extends Error {
 }
 class ChecksumMismatchError extends Error {
 }
-/** Release tarball SHA-256s from checksums.json; unlisted versions are refused, so add each release's from its checksums file. */
+/** Pinned SHA-256s by version, from checksums.json; add each new release. */
 const CHECKSUMS = table;
 /**
  * Get the pinned SHA-256 for a release tarball

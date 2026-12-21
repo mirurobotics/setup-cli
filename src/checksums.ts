@@ -9,7 +9,7 @@ export class UnpinnedChecksumError extends Error {}
 
 export class ChecksumMismatchError extends Error {}
 
-/** Release tarball SHA-256s from checksums.json; unlisted versions are refused, so add each release's from its checksums file. */
+/** Pinned SHA-256s by version, from checksums.json; add each new release. */
 export const CHECKSUMS: Record<string, Record<LinuxAsset, string>> = table;
 
 /**
