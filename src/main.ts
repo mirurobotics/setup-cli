@@ -1,23 +1,16 @@
 import * as core from '@actions/core'
 import * as tc from '@actions/tool-cache'
-import * as versions from './versions.js'
-import * as releases from './releases.js'
-import * as checksums from './checksums.js'
 
-/**
- * The main function for the action.
- *
- * @returns Resolves when the action is complete.
- */
+import * as checksums from './checksums.js'
+import * as releases from './releases.js'
+import * as versions from './versions.js'
+
+/** Installs the requested Miru CLI and adds it to the PATH. */
 export async function run(): Promise<void> {
   try {
     const version = getInputVersion()
     const pathToCLI = await downloadMiruCLI(version)
-
-    // expose the tool by adding it to the PATH
     core.addPath(pathToCLI)
-
-    // expose installed tool version
     core.setOutput('version', version)
     core.info(`Miru CLI ${version} installed successfully`)
   } catch (error) {

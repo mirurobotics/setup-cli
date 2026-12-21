@@ -5,8 +5,16 @@ import * as crypto from 'crypto'
 import * as fs from 'fs'
 import * as os from 'os'
 import * as path from 'path'
-import { expect, test, describe } from '@jest/globals'
-import { CHECKSUMS, getExpected, verify } from '../src/checksums.js'
+
+import { describe, expect, test } from '@jest/globals'
+
+import {
+  ChecksumMismatchError,
+  CHECKSUMS,
+  getExpected,
+  UnpinnedChecksumError,
+  verify
+} from '../src/checksums.js'
 import { ALIASES } from '../src/versions.js'
 
 const ASSETS = ['cli_Linux_x86_64.tar.gz', 'cli_Linux_arm64.tar.gz']
@@ -39,23 +47,22 @@ describe('getExpected', () => {
 
   test('throws on a version with no pinned checksum', () => {
     expect(() => getExpected('v9.9.9', 'cli_Linux_x86_64.tar.gz')).toThrow(
-      /No pinned checksum for Miru CLI v9.9.9 \(cli_Linux_x86_64.tar.gz\)/
+      UnpinnedChecksumError
     )
   })
 
   test('throws on an asset with no pinned checksum', () => {
     expect(() => getExpected('v0.12.4', 'cli_Darwin_arm64.tar.gz')).toThrow(
-      /\(cli_Darwin_arm64.tar.gz\)/
+      UnpinnedChecksumError
     )
   })
 
   test('does not resolve inherited object keys', () => {
-    // Without the own-key checks, CHECKSUMS.constructor.name is 'Object'.
     expect(() => getExpected('constructor', 'name')).toThrow(
-      /No pinned checksum/
+      UnpinnedChecksumError
     )
     expect(() => getExpected('v0.12.4', 'constructor')).toThrow(
-      /No pinned checksum/
+      UnpinnedChecksumError
     )
   })
 })
@@ -80,7 +87,7 @@ describe('verify', () => {
     const file = writeTarball('tampered')
 
     await expect(verify(file, sha256('release'))).rejects.toThrow(
-      `Checksum mismatch for ${file}: expected ${sha256('release')}, got ${sha256('tampered')}`
+      ChecksumMismatchError
     )
   })
 })

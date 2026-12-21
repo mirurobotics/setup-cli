@@ -1,7 +1,4 @@
-/**
- * The latest stable version of the Miru CLI.
- * Update this when releasing a new version.
- */
+/** The latest stable Miru CLI version; update it with each release. */
 export const LATEST_VERSION = 'v0.12.4'
 
 /**
@@ -28,11 +25,7 @@ export const ALIASES: Record<string, string> = {
   'v0.12': LATEST_VERSION
 }
 
-/**
- * Resolve the input version to a specific version. If the version is empty or latest,
- * the specific version is returned in the format of vX.Y.Z. If the version is not
- * found, it is returned as is.
- */
+/** Resolve an alias such as "latest" to its vX.Y.Z version; return others as is. */
 export const resolve = (version: string): string => {
   return Object.hasOwn(ALIASES, version) ? ALIASES[version] : version
 }
