@@ -57,7 +57,7 @@ describe('getExpected', () => {
     )
   })
 
-  test('does not resolve inherited object keys', () => {
+  test('does not resolve inherited keys such as constructor.name', () => {
     expect(() => getExpected('constructor', 'name')).toThrow(
       UnpinnedChecksumError
     )
