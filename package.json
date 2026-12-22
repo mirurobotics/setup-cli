@@ -60,7 +60,7 @@
     "rollup": "^4.71.0",
     "ts-jest": "^29.4.15",
     "ts-jest-resolver": "^2.0.1",
-    "tstools": "github:mirurobotics/tstools#ee386aeebe0452eb4cfb0472a8a0a1f3670f9d49",
+    "tstools": "github:mirurobotics/tstools#119ec8c538cc62b8aaae175102adc9644f8c4750",
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {
