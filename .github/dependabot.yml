@@ -17,6 +17,10 @@ updates:
     ignore:
       # rollup pins its native binaries exactly, so they move with rollup.
       - dependency-name: '@rollup/rollup-*'
+      # ts-jest has no TypeScript 7 support yet (peer typescript <7). Remove
+      # this once a ts-jest release accepts TypeScript 7.
+      - dependency-name: typescript
+        versions: ['>=7']
     groups:
       npm-development:
         dependency-type: development
