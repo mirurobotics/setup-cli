@@ -57,7 +57,7 @@
     "js-yaml": "^5.6.1",
     "make-coverage-badge": "^1.2.0",
     "rimraf": "^6.1.5",
-    "rollup": "^4.71.0",
+    "rollup": "^5.1.0",
     "ts-jest": "^29.4.15",
     "ts-jest-resolver": "^2.0.1",
     "tstools": "github:mirurobotics/tstools#119ec8c538cc62b8aaae175102adc9644f8c4750",
