@@ -45,7 +45,7 @@
   "devDependencies": {
     "@github/local-action": "^7.0.1",
     "@jest/globals": "^30.5.2",
-    "@rollup/plugin-commonjs": "^29.1.1",
+    "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-json": "^6.2.0",
     "@rollup/plugin-node-resolve": "^16.1.0",
     "@rollup/plugin-typescript": "^12.4.0",
@@ -54,7 +54,7 @@
     "@types/node": "^26.6.12",
     "@types/semver": "^7.8.0",
     "jest": "^30.5.2",
-    "js-yaml": "^5.6.0",
+    "js-yaml": "^5.6.1",
     "make-coverage-badge": "^1.2.0",
     "rimraf": "^6.1.5",
     "rollup": "^4.71.0",
