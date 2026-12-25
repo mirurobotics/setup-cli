@@ -27,13 +27,13 @@
   },
   "scripts": {
     "bundle": "npm run package",
-    "ci-test": "NODE_OPTIONS=--experimental-vm-modules NODE_NO_WARNINGS=1 npx jest",
     "coverage": "npx make-coverage-badge --output-path ./badges/coverage.svg",
     "lint": "tstools lint",
     "local-action": "npx @github/local-action . src/main.ts .env",
     "package": "npx rimraf ./dist && npx rollup --config rollup.config.ts --configPlugin @rollup/plugin-typescript",
     "package:watch": "npm run package -- --watch",
-    "test": "NODE_OPTIONS=--experimental-vm-modules NODE_NO_WARNINGS=1 npx jest",
+    "test": "npm run test:unit && tstools covgate",
+    "test:unit": "NODE_OPTIONS=--experimental-vm-modules NODE_NO_WARNINGS=1 npx jest",
     "all": "npm run lint && npm run test && npm run coverage && npm run package"
   },
   "license": "MIT",
@@ -60,7 +60,7 @@
     "rollup": "^5.2.0",
     "ts-jest": "^29.4.15",
     "ts-jest-resolver": "^2.0.1",
-    "tstools": "github:mirurobotics/tstools#51afe165e7bb75019e989f82af422e66b89ca89d",
+    "tstools": "github:mirurobotics/tstools#fc652ebadcf41c9f93fab56f7b85dcc588aac3c5",
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {
