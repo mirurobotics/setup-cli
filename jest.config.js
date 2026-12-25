@@ -4,7 +4,7 @@
 export default {
   clearMocks: true,
   collectCoverage: true,
-  collectCoverageFrom: ["./*.{js,ts}", "./src/**"],
+  collectCoverageFrom: ["./*.{js,ts}", "./__fixtures__/**", "./src/**"],
   coverageDirectory: "./coverage",
   coveragePathIgnorePatterns: ["/node_modules/", "/dist/"],
   coverageReporters: ["json-summary", "text", "lcov"],

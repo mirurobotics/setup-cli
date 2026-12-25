@@ -11,7 +11,7 @@ test("the bundled action needs nothing but Node", async () => {
   await bundle.close();
 
   const imports = output.flatMap((file) =>
-    file.type === "chunk" ? file.imports : [],
+    file.type === "chunk" ? [...file.imports, ...file.dynamicImports] : [],
   );
   expect(imports.filter((name) => !isBuiltin(name))).toEqual([]);
 });
